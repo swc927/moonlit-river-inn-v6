@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Moonlit River Inn · 月渡客栈</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#f3d59e;--line:#ffe0a443}
+body{background:#130e0b;color:#fff4dd;margin:0;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;touch-action:none;user-select:none;overflow:hidden}
+canvas{position:fixed;inset:0;cursor:grab;touch-action:none;outline:none}
+canvas:active{cursor:grabbing}
+#shade{position:fixed;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(11,7,5,.64),transparent 17%,transparent 81%,rgba(10,6,4,.59)),radial-gradient(ellipse 86% 81%,transparent 55%,#1708035c)}
+#load{position:fixed;inset:0;z-index:7;background:#170e09;display:grid;place-content:center;text-align:center;color:var(--gold);gap:12px;font:22px Georgia;transition:opacity .4s}
+#load small{font:13px system-ui;letter-spacing:.06em}
+#load.done{opacity:0;pointer-events:none}
+button,label,.surface{color:inherit;font:inherit}
+button,.action{cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:none;border:none;padding:0 12px;min-height:39px;border-radius:6px;transition:background .15s}
+button:hover,.action:hover,button[aria-pressed=true]{color:#ffe6ab;background:#ffe0ac1d}
+button:focus-visible,input:focus-visible{outline:2px solid var(--gold)}
+svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.65;flex:none}
+.hud{position:fixed;inset:0;pointer-events:none;transition:opacity .3s}
+.hud>*{position:absolute;pointer-events:auto}
+body.clean .hud{opacity:0;visibility:hidden}
+.surface{border:1px solid var(--line);background:#18100dc7;box-shadow:0 4px 22px #1306002e;backdrop-filter:blur(15px);border-radius:9px;display:flex;align-items:center;gap:2px;padding:3px;font-size:13px}
+#brand{top:25px;left:30px;display:flex;gap:13px;align-items:center;text-shadow:0 1px 8px #080503a8;pointer-events:none}
+.seal{border:1px solid #ffd7a9;background:#a03220;box-shadow:0 0 0 2px #a03220;font:35px/44px Brush,STKaiti,serif;height:46px;width:39px;text-align:center;color:#ffeac7;transform:rotate(-3deg);border-radius:4px}
+h1{font:26px/1.12 Georgia,serif;margin:0 0 6px;letter-spacing:.012em}
+#zone{font-size:10.5px;font-weight:550;text-transform:uppercase;letter-spacing:.2em;color:var(--gold)}
+#clock{top:24px;right:28px;gap:5px}
+#clock output{font:15px Georgia,serif;letter-spacing:.05em;min-width:43px;font-variant-numeric:tabular-nums;color:var(--gold)}
+#clock button{padding:0 8px}
+#clock button svg{width:19px}
+input[type=range]{appearance:none;background:#f4d4a465;border-radius:2px;width:132px;height:3px;margin:0;cursor:pointer;accent-color:#ffe8be}
+input::-webkit-slider-thumb{appearance:none;width:12px;height:12px;border-radius:50%;background:#ffe0a6;box-shadow:0 0 0 4px #fce5b421}
+#tools{right:28px;bottom:24px}
+#tools button{padding:0 11px}
+#hints{bottom:30px;left:30px;display:flex;gap:18px;align-items:center;pointer-events:none;font-size:12.5px;text-shadow:0 1px 5px #000}
+#hints span{display:flex;align-items:center;gap:5px}
+kbd{font:500 11px system-ui;padding:3px 5px;min-width:21px;text-align:center;border:1px solid #ffeed38c;background:#170e0975;display:inline-block;border-radius:4px}
+.sep{width:1px;height:19px;background:var(--line)}
+#hints svg,#tools svg{color:var(--gold)}
+.pop{right:28px;bottom:83px;display:block;padding:20px;width:min(330px,calc(100% - 36px));background:#19110cf2}
+.pop h2{margin:0 0 12px;font:22px Georgia,serif;color:var(--gold)}
+.pop p{line-height:1.58;color:#eee0ce;margin:.55em 0}
+.pop button,.action{border:1px solid var(--line);margin:4px 0}
+#song{overflow-wrap:anywhere}#volume{width:100%;margin:12px 0}
+#joystick{display:none;bottom:24px;left:22px;background:#291c174d;border:1px solid #ffeddc88;border-radius:50%;width:108px;height:108px;touch-action:none}
+#joystick i{position:absolute;top:34px;left:34px;width:38px;height:38px;border-radius:50%;background:#ffe4b791;box-shadow:0 2px 10px #0005}
+#restore{position:fixed;top:15px;right:15px;z-index:5;opacity:0}
+#restore:hover,#restore:focus-visible{opacity:1;background:#170c09aa}
+[hidden]{display:none!important}
+@media(pointer:coarse),(max-width:920px){
+ #joystick{display:block}#hints{display:none}#tools{right:16px;bottom:16px}
+}
+@media(max-width:760px){
+ #brand{left:17px;top:18px;gap:9px}h1{font-size:19px;margin-bottom:4px}.seal{font-size:24px;line-height:32px;width:29px;height:34px}#zone{font-size:9px}
+ #clock{top:14px;right:15px}#clock input{width:83px}#tools button{padding:0 8px}#tools b{display:none}.pop{right:16px;bottom:73px}
+}
+@media(max-width:550px){#clock{top:75px;left:15px;right:auto;gap:3px}#clock button{min-height:31px}#clock input{width:104px}#tools{max-width:calc(100vw - 153px);flex-wrap:wrap;justify-content:center;gap:0}#tools button{padding:0 7px}#tools .sep{display:none}#tools #fullscreen{display:none}#tools svg{width:17px}#tools #help{display:inline-flex}.pop{bottom:142px}#tools #hide{display:none}#tools{max-width:calc(100vw - 136px)}.pop{max-height:calc(100dvh - 165px);overflow:auto;touch-action:pan-y}}
+@media(max-height:540px){.pop{max-height:calc(100vh - 95px);overflow:auto;touch-action:pan-y}}
+b{font-weight:500}
+#journey{top:24px;left:50%;transform:translateX(-50%);border-color:#ffdc9677;color:#ffe4b5}
+#leave{font-weight:550;padding:0 14px;letter-spacing:.02em}
+#snow,#weather,#parasol{font-size:12px}
+body.quay #shade{background:linear-gradient(#04101b82,transparent 21%,transparent 75%,#05101c98),radial-gradient(ellipse 90% 84%,transparent 52%,#0716285c)}
+body.quay .surface{background:#0b1c29db;border-color:#c4edff61}
+body.quay .seal{background:#214878;box-shadow:0 0 0 2px #214878;border-color:#d8efff}
+#guide{max-height:calc(100dvh - 146px);overflow:auto;touch-action:pan-y}
+@media(max-width:1100px){
+#journey{top:89px;left:28px;transform:none}
+}
+@media(max-width:760px){#journey{left:14px;top:66px}#journey button{min-height:32px;padding:0 9px}}
+@media(max-width:550px){#journey{top:124px}#guide{max-height:calc(100dvh - 177px);bottom:86px}}
+#directory{left:50%;right:auto;top:84px;bottom:auto;transform:translateX(-50%);width:min(465px,calc(100vw - 30px));max-height:calc(100dvh - 175px);overflow:auto;touch-action:pan-y;background:#15191cf5}
+#directory h2{font-size:20px;margin:0 0 8px}
+#directory small{display:block;margin-top:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+#directory button{min-height:34px;margin-right:3px;font-size:13px}
+#journey button{padding:0 10px;font-size:13px}
+#journey svg{color:var(--gold)}
+@media(max-width:1200px){#journey{top:85px;left:25px;transform:none}#directory{top:140px;max-height:calc(100dvh - 202px)}}
+@media(max-width:760px){#journey{top:66px;left:13px}#journey button{padding:0 7px;min-height:33px}#directory{top:115px}}
+@media(max-width:550px){#journey{top:119px;max-width:calc(100vw - 25px);flex-wrap:wrap}#places svg,#boat svg,#leave svg{display:none}#journey button{font-size:12px;padding:0 6px}#directory{top:166px;max-height:calc(100dvh - 222px)}}
+@media(max-height:520px){#directory{top:10px;max-height:calc(100dvh - 30px)}}
+#purse{right:28px;top:79px;color:var(--gold);padding:0 13px;gap:10px;font-variant-numeric:tabular-nums}
+#purse i{width:17px;height:17px;border:1px solid #ffda88;box-shadow:inset 0 0 0 1px #7b461f;border-radius:50%;background:linear-gradient(130deg,#fee7a6,#bb7732);display:grid;place-items:center}
+#purse i:before{content:"";width:5px;height:5px;box-shadow:0 0 0 1px #88521e;background:#291a13}
+#basket{border-left:1px solid var(--line);padding-left:10px}
+#purse:hover,#near:hover{border-color:var(--gold);background:#352013ef}
+#near,#trade{left:50%;bottom:88px;transform:translateX(-50%);max-width:calc(100vw - 25px)}
+#near{gap:10px;padding:7px 17px;color:#ffe6b3;font-weight:500;background:#1b1511ed;border-color:#ecbd70b5}
+#trade{border:1px solid #c59c60b8;box-shadow:0 12px 44px #0a040660,inset 0 0 0 4px #20130f,inset 0 0 0 5px #ba93543d;background:linear-gradient(117deg,#361912f5,#17100ef5 56%,#22150ff7);border-radius:9px;padding:18px 24px;width:514px;max-height:calc(100dvh - 219px);overflow:auto;touch-action:pan-y}
+#trade.table{width:max-content;min-width:min(394px,90vw);text-align:center}
+#trade h2{font:21px Georgia,serif;color:#ffdf9e;margin:0 24px 6px 0}
+#trade h2 span{font:23px Brush,serif;letter-spacing:2px;padding-right:10px;margin-right:7px;border-right:1px solid #ffcd825c}
+#trade p{line-height:1.46;margin:6px 0 13px;max-width:430px;text-wrap:pretty}
+#trade button{font-size:13px;min-height:34px;border:1px solid var(--line);white-space:normal}
+#trade button.main{background:#ffd594;color:#32160f;font-weight:600;border-color:#fdd598}
+#trade button.main:hover{background:#ffe8bc}
+#trade button:disabled{opacity:.55;cursor:default}
+#trade button.cross{position:absolute;top:9px;right:8px;border:none;font-size:21px;color:var(--gold)}
+.orders,.dishes{display:flex;gap:7px;flex-wrap:wrap}
+.dishes{border-top:1px solid var(--line);padding:12px 0}
+#trade.table p{margin:0 auto 12px}
+#trade.table h2{margin-right:0}
+.table .orders{justify-content:center}
+.course{font:17px Georgia,serif;color:#ffdf9e;margin:0 0 9px}
+.course span{color:#dec8ac;font:13px system-ui}
+body.seated #joystick,body.seated #hints,.hud:has(.pop:not([hidden])) #trade,.hud:has(.pop:not([hidden])) #near{display:none}
+#directory [data-stall]:after{content:attr(data-price);color:var(--gold);font-size:12px}
+@media(max-width:1200px){#purse{top:87px;right:28px}}
+@media(max-width:920px),(pointer:coarse){#trade,#near{bottom:143px}.seated #trade{bottom:79px}}
+@media(max-width:760px){#purse{top:15px;right:14px;min-height:35px}#clock{top:67px}body.quay #clock{top:112px}#trade{max-height:calc(100dvh - 313px);padding:14px 16px}.orders,.dishes{gap:5px}#trade button{padding:0 9px}}
+@media(max-width:550px){#clock,body.quay #clock{top:70px}#trade{font-size:13px;max-height:calc(100dvh - 335px)}.seated #trade{max-height:calc(100dvh - 250px)}#purse{gap:6px;padding:0 8px;font-size:12px}#basket{padding-left:6px}#brand{max-width:calc(100vw - 154px)}}
+@media(max-height:530px){#trade,#near,.seated #trade{bottom:10px;max-height:calc(100dvh - 42px);z-index:2}#trade{padding:12px 17px}#trade p{margin:4px 0 9px}body.quay #clock{top:12px;right:178px}#trade.table{width:min(550px,calc(100vw - 30px))}.hud:has(#trade:not([hidden])) #tools{display:none}}
+@media(min-width:551px) and (max-width:650px){#clock{top:110px}#directory{top:157px}}
+@media(max-width:360px){#purse{padding:0 6px;gap:4px}#purse i{display:none}#brand h1{font-size:16px}#zone{letter-spacing:.1em}}
+#chart{bottom:25px;left:26px;width:202px;padding:10px 12px;flex-direction:column;color:#ffdfac}
+#chart svg{width:100%;height:auto;stroke:none;fill:#193647}
+#chart rect{stroke:#9eada0;stroke-width:.45;fill:#31464b}
+#chart #trail{stroke:#fed088;stroke-width:1;stroke-dasharray:1.35 1.35;fill:none}
+#chart #skiff{fill:#fff7d1;stroke:#a34322;stroke-width:1.2}
+#chart div{display:flex;align-items:center;justify-content:space-between;width:100%;gap:5px}
+#chart button{padding:0 7px;font-size:12px;border:1px solid var(--line);min-height:27px}
+#remaining{font:14px Georgia,serif}
+@media(max-width:920px){#chart{width:173px;bottom:80px;left:15px;padding:7px}#tools{max-width:calc(100vw - 110px)}}
+@media(max-height:540px){#chart{width:151px;bottom:10px;left:11px;padding:4px}#chart button{padding:0 4px}#remaining{font-size:12px}}
+</style></head>
+<body>
+<canvas id="world" tabindex="0" aria-label="Walk through Moonlit River Inn. Use W A S D to move and drag to look around."></canvas>
+<div id="shade"></div>
+<div class="hud">
+<header id="brand"><span class="seal" lang="zh">月</span><div><h1>Moonlit River Inn</h1><div id="zone">Great hall</div></div></header>
+<div class="surface" id="journey">
+<button id="leave" data-icon="door" title="Walk through the inn doors (E)"><b>Walk outside</b></button>
+<button id="places" data-icon="market" title="Walk to a shop or food stall (G)"><b>Market</b></button>
+<button id="boat" data-icon="boat" title="Walk to the landing and take a boat (B)"><b>Boat ride</b></button>
+<button id="moor" title="Pause or resume (P)" hidden>Pause</button>
+<button id="parasol"  data-icon="parasol" title="Carry or put away the parasol (U)" aria-label="Carry parasol" hidden></button>
+<button id="snow" title="Toggle snow (N)" hidden>Snow</button>
+<button id="weather" title="Toggle the rain" hidden>Rain</button>
+</div>
+<div class="surface" id="clock">
+ <button id="morning" title="Morning" aria-label="Morning" data-icon="sun"></button>
+ <input type="range" id="hour" min="5" max="23.99" step=".01" value="19.2" aria-label="Hour of day">
+ <button id="night" title="Night" aria-label="Night" data-icon="moon"></button><output id="time">19:12</output>
+ <button id="cycle" title="Cycle from morning to night" aria-label="Cycle from morning to night" aria-pressed="false" data-icon="play"></button>
+</div>
+<button class="surface" id="purse" title="Your meals and seats at the inn (I)" aria-controls="trade"><i></i><span id="wallet"></span><b id="basket"></b></button>
+<button class="surface" id="near" hidden></button>
+<section id="trade" aria-live="polite" aria-label="Conversations and meals" hidden></section>
+<section id="chart" class="surface" aria-label="Village boat route" hidden>
+<svg viewBox="-55 -37 110 74" aria-label="Route around both banks">
+<rect x="-38" y="-24" width="76" height="19.5" rx="2"/><rect x="-38" y="4.5" width="76" height="19.5" rx="2"/>
+<path d="M-34.5 -5v10M0 -5v10M34.5 -5v10" stroke="#9eada0" stroke-width="2"/>
+<path d="M-31 -9h58M-28 9h57M-30 15h20M21 -15h-30" stroke="#9eada0" stroke-width=".6"/>
+<path id="trail"/><circle cx="8.45" cy="4.8" r="1.45" fill="#ff8c6e"/><path id="skiff" d="M5 0L-3 -3L-1.7 0L-3 3Z"/>
+</svg>
+<div><output id="remaining"></output><button id="pace" title="Change boat speed" aria-label="Change boat speed">1×</button><button id="centre" title="Centre view on route">Centre</button></div>
+</section>
+<div id="hints"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> &nbsp;Walk</span><span data-icon="mouse">Drag to look</span><span><kbd>Shift</kbd> Faster</span></div>
+<nav id="tools" class="surface" aria-label="Explore">
+<button id="tour" data-icon="route" title="Guided walk" aria-label="Guided walk" aria-pressed="false"><b>Guided walk</b></button>
+<button id="view" data-icon="eye" title="Switch first or third person (V)" aria-label="Switch first or third person"><b>First person</b></button>
+<span class="sep"></span>
+<button id="music" data-icon="music" aria-label="Play or pause music" title="Play or pause music (M)" aria-pressed="false"><b>Music</b></button>
+<button id="mix" data-icon="sliders" title="Volume and local music" aria-label="Volume and local music"></button>
+<span class="sep"></span>
+<button id="help" data-icon="help" title="Controls and places" aria-label="Controls and places"></button>
+<button id="hide" data-icon="hide" title="Hide controls (H)" aria-label="Hide controls"></button>
+<button id="fullscreen" data-icon="full" title="Fullscreen" aria-label="Fullscreen"></button>
+</nav>
+<div class="surface pop" id="sound" hidden><h2 id="audioPlace">Moonlit River Inn</h2><p id="song">Still Waters · Original instrumental</p>
+<label>Volume<input id="volume" aria-label="Volume" type="range" min="0" max="1" step=".01" value=".66"></label>
+<button id="pick">Choose audio file</button> <button id="reset">Use original</button><input id="file" type="file" accept="audio/*" hidden>
+<p>Choose a separate track in each scene. Files play locally until you close this page.</p></div>
+<div class="surface pop" id="directory" hidden>
+<h2>Walk through the market</h2>
+<p>Choose a shop to chat or a stall to buy food. Move or drag to take over.</p>
+<small>Walk-in shops</small>
+<button data-shop>Porcelain atelier</button><button data-shop>Tea house</button><button data-shop>Silk shop</button><button data-shop>Apothecary</button><button data-shop>Bookshop</button>
+<small>Street kitchens</small>
+<button data-stall>Soup buns</button><button data-stall>Osmanthus porridge</button><button data-stall>Plum blossom cakes</button><button data-stall>Pork noodles</button><button data-stall>Candied hawthorn</button><button data-stall>Fried dough</button>
+</div>
+<div class="surface pop" id="guide"  hidden><h2>Explore both scenes</h2><p>Press E to walk through the doors. Outside, follow the bridge to the porcelain workshop. U opens or closes your umbrella. N toggles snow.</p>
+<p>G opens the market directory. B takes you to the boat or returns you to the landing. Drag on board to look around. P pauses the ride. The map follows the full village loop. Tap 1× to speed up or Centre to restore the camera.</p>
+<p>F talks to a nearby keeper or takes a seat. Use C or Look closer during a conversation. I opens Meals. Buy food with copper coins, then choose a table to eat, drink and chat. Walking packs up leftovers. Reload to begin again with 88 coins.</p>
+<p>Walk straight ahead to the counter. Take either staircase up and follow the balcony around the hall.</p>
+<p>Drag to look around. Use W A S D to walk, or ↑ ↓ to move and ← → to turn. Scroll to zoom.</p>
+<p>V switches the camera. M toggles music. H hides or restores controls. R returns to the entrance.</p>
+<button id="home">Entrance</button> <button id="supper">Tea table</button> <button id="loft">Upstairs</button> <button id="desk">Counter</button> <button id="moonview">Moon window</button>
+<button id="street">Umbrella market</button> <button id="river">Moon bridge</button> <button id="workshop">Porcelain</button><p>Use the sun and moon for presets, or press ▶ to let time pass.</p></div>
+<div id="joystick"><i></i></div>
+</div>
+<button id="restore" hidden>Show controls</button>
+<div id="load"><span>Moonlit River Inn</span><small>Lighting the lanterns…</small></div>
+<!--licenses-->
+<!--bundle-->
+</body></html>
